@@ -1,0 +1,79 @@
+name: Zlab LS03B validation
+on:
+  pull_request:
+  push:
+    branches: [main, 'zlab/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Check runtime and synthetic device adapter
+        run: npm run check
+      - name: LS03B offline compatibility preflight tests
+        run: python3 -m unittest discover -s scripts -p test_ls03b_preflight.py -v
+      - name: Check signing and validation tools
+        run: npm run check:tools
+      - name: Install browser test dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Browser regression tests
+        env:
+          CLEANFRAME_PUBLIC_FONTS: '1'
+        run: npm run check:browser
+      - name: Public source and history checks
+        run: npm run check:public
+      - name: Export unsigned public-font widget
+        run: npm run export:public
+      - name: Verify target manifest and export integrity
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import zipfile
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          dist = Path('dist')
+          widget = dist / 'CleanFrame-public-unsigned.wgt'
+          metadata = json.loads((dist / 'public-export.json').read_text())
+          assert metadata['signed'] is False
+          assert metadata['private_fonts'] is False
+          assert metadata['sha256'] == hashlib.sha256(widget.read_bytes()).hexdigest()
+          assert metadata['bytes'] == widget.stat().st_size
+          with zipfile.ZipFile(widget) as archive:
+              assert archive.testzip() is None
+              manifest = ET.fromstring(archive.read('config.xml'))
+              ns = {'t': 'http://tizen.org/ns/widgets'}
+              app = manifest.find('t:application', ns)
+              assert app is not None
+              minimum = tuple(int(x) for x in app.attrib['required_version'].split('.'))
+              assert minimum <= (6, 5), 'Installation floor exceeds LS03B Tizen version'
+              assert manifest.find('t:profile', ns).attrib['name'] == 'tv-samsung'
+              assert {'LICENSE', 'THIRD_PARTY_NOTICES.md'} <= set(archive.namelist())
+          print('Unsigned export integrity and LS03B manifest floor verified; no hardware tested.')
+          PY
+      - name: Retain build metadata (no signed or private packages)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ls03b-export-metadata
+          path: dist/public-export.json
+          if-no-files-found: error
+          retention-days: 14
