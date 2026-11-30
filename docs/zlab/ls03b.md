@@ -2,7 +2,7 @@
 
 ## Scope and evidence
 
-Target: Samsung The Frame QN55LS03BAFXZA (2022), Tizen 6.5, ARMv7/32-bit, Chromium 85. Actual installed firmware is not yet confirmed. Baseline upstream: CleanFrame 0.7.0 at `845f332d083502fab39be49869052966103b564a`. [Exact-model owner report](https://github.com/nthnclrk/CleanFrame/issues/1#issuecomment-7165950971) confirms a signed standalone installation on T-PTMAKUC-1720.7, not native Home reassignment. [Related LS03B report](https://github.com/nthnclrk/CleanFrame/issues/27).
+Target: Samsung The Frame QN55LS03BAFXZA (2022), Tizen 6.5, ARMv7/32-bit, Chromium 85. Owner screen confirmed model QN55LS03BAFXZA and software T-PTMAKUC-1720.7, BT-S on 2026-11-29; Tizen version and architecture still require SDB capture. See [deployment plan](../superpowers/plans/2026-11-29-ls03b-deployment.md). Baseline upstream: CleanFrame 0.7.0 at `845f332d083502fab39be49869052966103b564a`. [Exact-model owner report](https://github.com/nthnclrk/CleanFrame/issues/1#issuecomment-7165950971) confirms a signed standalone installation on T-PTMAKUC-1720.7, not native Home reassignment. [Related LS03B report](https://github.com/nthnclrk/CleanFrame/issues/27).
 
 Keep the upstream app and manifest installation floor (Tizen 5.0) intact; this is a device-specific validation/build profile, not a new operating system. Keep upstream ES5, remote navigation, identity assertions and native helper guards. No firmware changes, root, Home/startup reassignment, or automatic TV access.
 
@@ -29,10 +29,10 @@ See [upstream/fork review](upstream-review-2026-11-29.md). Run `python3 -m unitt
 After an authorized local device information capture, save only the SDB capability text in ignored `.local/` (not in Git). Run:
 
 ```sh
-python3 scripts/ls03b_preflight.py --model QN55LS03BAFXZA --firmware 'FULL_SOFTWARE_VERSION_FROM_TV' --capabilities .local/capabilities.txt
+python3 scripts/ls03b_preflight.py --model QN55LS03BAFXZA --firmware T-PTMAKUC-1720.7 --capabilities .local/capabilities.txt
 ```
 
-Replace the example firmware placeholder with the exact displayed version. Exit 0 means the reported revision and platform match; exit 1 means firmware review is required; exit 2 means wrong target or insufficient/conflicting facts. Even exit 0 is not a hardware test or native Home authorization. The tool never runs SDB or contacts the TV.
+Use the firmware token (T-PTMAKUC-1720.7), excluding the separate BT-S suffix displayed by the TV; keep the full display string in the private record. Do not substitute this token for a different observed revision. Exit 0 means the reported revision and platform match; exit 1 means firmware review is required; exit 2 means wrong target or insufficient/conflicting facts. Even exit 0 is not a hardware test or native Home authorization. The tool never runs SDB or contacts the TV.
 
 ## Local signing and installation (separate device task)
 
