@@ -20,7 +20,7 @@
 
 - No native helper, service menu, firmware update/downgrade, root, debloat, startup or physical Home reassignment in initial install. Samsung's SDK docs generally recommend current firmware; this plan intentionally tests the known reported revision first and does not change automatic-update settings without owner approval.
 - A CI artifact/checksum does not imply a signed package or hardware acceptance. Use local owner identity and certificate; keep .local/ and dist/ ignored; no keys or credentials in GitHub Actions. Preserve author certificate and app ID for updates.
-- Use a supported local SDK host. Prefer MacBook with direct LAN access and owner present, falling back to a supported Linux/x86 host if the Mac SDK or SDB is incompatible. Verify actual tools, not assumed Apple Silicon support.
+- Use a supported local SDK environment. Prefer a trusted Linux amd64 Docker runner; use MacBook or supported Linux desktop for interactive certificate provisioning and as a fallback. Verify actual tools, not assumed Apple Silicon or container support.
 - No open internet developer ports; restrict TCP 26101 to trusted deployment host as needed. Never bypass VLAN controls; use temporary narrow, reviewed access if needed.
 - Stop on any failed gate. No reinstall/factory reset as automatic recovery; no unrelated package deletion.
 
@@ -158,4 +158,4 @@ Record each result pass/fail/not tested locally, with reproduction steps. Test b
 
 - [ ] Agent: document sanitized acceptance in PR, review and merge if authorized; version/tag accepted commit only after review. No public release of personal signed package.
 - [ ] Owner: decide whether to disable developer mode after pilot; confirm launcher still works and record steps to re-enable when updating. Keep SDK, signing identity and local device record backed up securely.
-- [ ] Separate follow-up: design Ansible/Semaphore maintenance on a dedicated trusted LAN runner with narrowly scoped TV access, immutable reviewed package, explicit install approval, checksum and owner identity checks, no autonomous restarts. GitHub Actions stays offline. Native Home/Art Mode service research is separate and requires exact firmware-specific recovery, owner approval and tests.
+- [ ] Separate follow-up: implement D4 above on a dedicated trusted LAN runner with narrowly scoped TV access, immutable reviewed package, explicit install approval, checksum and owner identity checks, no autonomous restarts. GitHub Actions stays offline. Native Home/Art Mode service research is separate and requires exact firmware-specific recovery, owner approval and tests.
