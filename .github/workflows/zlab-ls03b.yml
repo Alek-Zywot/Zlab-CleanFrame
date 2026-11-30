@@ -28,6 +28,8 @@ jobs:
         run: npm ci
       - name: Check runtime and synthetic device adapter
         run: npm run check
+      - name: LS03B offline compatibility preflight tests
+        run: python3 -m unittest discover -s scripts -p test_ls03b_preflight.py -v
       - name: Check signing and validation tools
         run: npm run check:tools
       - name: Install browser test dependencies
